@@ -1,0 +1,44 @@
+{
+  "selected": {
+    "blank_penalty": 0.8,
+    "wer": 1.0,
+    "cer": 0.9861297539149888
+  },
+  "grid": [
+    {
+      "blank_penalty": -0.8,
+      "wer": 1.0,
+      "cer": 1.0
+    },
+    {
+      "blank_penalty": -0.4,
+      "wer": 1.0,
+      "cer": 1.0
+    },
+    {
+      "blank_penalty": 0.0,
+      "wer": 1.0,
+      "cer": 0.9906040268456375
+    },
+    {
+      "blank_penalty": 0.4,
+      "wer": 1.0,
+      "cer": 0.9865771812080537
+    },
+    {
+      "blank_penalty": 0.8,
+      "wer": 1.0,
+      "cer": 0.9861297539149888
+    },
+    {
+      "blank_penalty": 1.2,
+      "wer": 1.0,
+      "cer": 0.9861297539149888
+    },
+    {
+      "blank_penalty": 1.6,
+      "wer": 1.0,
+      "cer": 0.9861297539149888
+    }
+  ]
+}

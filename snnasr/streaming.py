@@ -49,6 +49,7 @@ class AdLIF(nn.Module):
     def __init__(self, hidden=96):
         super().__init__()
         self.hidden = hidden
+        self.blank_penalty = 0.
         self.input = nn.Linear(BINS, hidden)
         self.recurrent = nn.Linear(hidden, hidden, bias=False)
         self.output = nn.Linear(hidden, len(TOKENS))
@@ -75,6 +76,12 @@ class AdLIF(nn.Module):
             prior_spike = spike
         return self.output(torch.stack(traces, dim=1)), (voltage, adaptation, prior_spike, trace)
 
+    def decode_ids(self, logits, penalty=None):
+        penalty = self.blank_penalty if penalty is None else penalty
+        if penalty:
+            logits = logits.clone()
+            logits[..., 0] -= penalty
+        return logits.argmax(-1)
 
 class Decoder:
     def __init__(self):
@@ -110,7 +117,7 @@ class Session:
             raise ValueError("Audio blocks must be finite mono float32 at 16 kHz")
         features = self.frontend.push(torch.from_numpy(np.ascontiguousarray(samples)), final=final)
         logits, self.state = self.model(features[None], self.state)
-        self.decoder.push(logits[0].argmax(-1).tolist())
+        self.decoder.push(self.model.decode_ids(logits[0]).tolist())
         return logits[0]
 
 
@@ -141,4 +148,5 @@ def load_model(path):
         raise ValueError("Unsupported streaming checkpoint")
     model = AdLIF(data["hidden"])
     model.load_state_dict(data["weights"], strict=True)
+    model.blank_penalty = float(data.get("blank_penalty", 0.))
     return model.eval(), data

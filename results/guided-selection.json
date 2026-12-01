@@ -1,0 +1,95 @@
+{
+  "chosen": "guided-strong",
+  "criteria": [
+    "min_dev_cer",
+    "min_dev_wer"
+  ],
+  "validation": {
+    "guided": {
+      "epoch": 6,
+      "blank_penalty": 1.6,
+      "wer": 1.0,
+      "cer": 0.978523489932886,
+      "grid": [
+        {
+          "blank_penalty": -0.8,
+          "wer": 1.0,
+          "cer": 1.0
+        },
+        {
+          "blank_penalty": -0.4,
+          "wer": 1.0,
+          "cer": 1.0
+        },
+        {
+          "blank_penalty": 0.0,
+          "wer": 1.0,
+          "cer": 0.9941834451901566
+        },
+        {
+          "blank_penalty": 0.4,
+          "wer": 1.0,
+          "cer": 0.9883668903803132
+        },
+        {
+          "blank_penalty": 0.8,
+          "wer": 1.0,
+          "cer": 0.9870246085011186
+        },
+        {
+          "blank_penalty": 1.2,
+          "wer": 1.0,
+          "cer": 0.9856823266219239
+        },
+        {
+          "blank_penalty": 1.6,
+          "wer": 1.0,
+          "cer": 0.978523489932886
+        }
+      ]
+    },
+    "guided-strong": {
+      "epoch": 10,
+      "blank_penalty": 1.6,
+      "wer": 1.0,
+      "cer": 0.9682326621923938,
+      "grid": [
+        {
+          "blank_penalty": -0.8,
+          "wer": 1.0,
+          "cer": 0.9834451901565996
+        },
+        {
+          "blank_penalty": -0.4,
+          "wer": 1.0,
+          "cer": 0.9812080536912752
+        },
+        {
+          "blank_penalty": 0.0,
+          "wer": 1.0,
+          "cer": 0.9727069351230425
+        },
+        {
+          "blank_penalty": 0.4,
+          "wer": 1.0,
+          "cer": 0.9695749440715884
+        },
+        {
+          "blank_penalty": 0.8,
+          "wer": 1.0,
+          "cer": 0.9691275167785235
+        },
+        {
+          "blank_penalty": 1.2,
+          "wer": 1.0,
+          "cer": 0.9686800894854586
+        },
+        {
+          "blank_penalty": 1.6,
+          "wer": 1.0,
+          "cer": 0.9682326621923938
+        }
+      ]
+    }
+  }
+}

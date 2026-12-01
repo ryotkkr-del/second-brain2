@@ -2,7 +2,7 @@
 
 著者が公開した IML-Spikeformer の重みを使い、Windows CPU で英語 WAV を文字起こしする再現用 CLI です。認識には、マルチレベルスパイクを持つ18層エンコーダと、学習済み CTC 出力層を使います。同じ CLI から、Whisper tiny.en と軽量 Zipformer の INT8 版も比較できます。
 
-公開モデルの自己注意は未来フレームも参照するため、上記の方式は発話全体を入力とします。因果的な AdLIF のチャンク処理とマイク用 CLI は Phase 2 の試作で扱います。現状は実用判定に達していません。 [ストリーミング試作](STREAMING.md) · [実用判定の基準](READINESS.md) · [開発計画](PLAN.md) · [研究と採用理由](RESEARCH.md)
+公開モデルの自己注意は未来フレームも参照するため、上記の方式は発話全体を入力とします。因果的な AdLIF のチャンク処理とマイク用 CLI は Phase 2 の試作で扱います。現状は実用判定に達していません。 [ストリーミング試作](STREAMING.md) · [CTC 改善実験](GUIDED.md) · [実用判定の基準](READINESS.md) · [開発計画](PLAN.md) · [研究と採用理由](RESEARCH.md)
 
 ## Windows で実行
 

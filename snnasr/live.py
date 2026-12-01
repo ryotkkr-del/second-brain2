@@ -21,9 +21,9 @@ from .metrics import error_counts, words
 from .streaming import AdLIF, Endpoint, FrameStream, HOP, Session, TOKENS, load_model
 
 
-def training_examples(manifest):
+def training_examples(waves):
     items = []
-    for row, wave in read_manifest(manifest, manifest.parent):
+    for row, wave in waves:
         reference = " ".join(words(row["text"]))
         labels = torch.tensor([TOKENS.index(character) for character in reference])
         values = FrameStream().push(torch.from_numpy(wave), final=True)
@@ -35,41 +35,90 @@ def training_examples(manifest):
 
 
 def train(args):
+    from .guided import IGNORE, prepare_guides, select_penalty
+
     torch.manual_seed(args.seed)
-    items = training_examples(args.manifest)
+    waves = read_manifest(args.manifest, args.manifest.parent)
+    items = training_examples(waves)
+    speakers = sorted({str(row["speaker"]) for row, _, _ in items})
+    train_ids = [row["id"] for row, _, _ in items]
+    validation = []
+    if args.validation:
+        validation = read_manifest(args.validation, args.validation.parent)
+        if any(str(row["speaker"]) in speakers or row["id"] in train_ids for row, _ in validation):
+            raise ValueError("Validation data overlaps training via speaker or utterance")
+    validation_speakers = sorted({str(row["speaker"]) for row, _ in validation})
+    validation_ids = [row["id"] for row, _ in validation]
     args.out.mkdir(parents=True)
     model = AdLIF(args.hidden)
     criterion = nn.CTCLoss()
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
     losses = []
     start = time.perf_counter()
+    guides = prepare_guides(items, waves, args.guide_assets, args.threads) if args.guide_assets else None
+    if guides is not None:
+        guide_summary = {"total_frames": sum(guide.numel() for guide in guides),
+                         "matched_nonblank_frames": sum(int((guide > 0).sum()) for guide in guides),
+                         "supervised_frames": sum(int((guide != IGNORE).sum()) for guide in guides)}
+        print(f"teacher supervision: {guide_summary}", flush=True)
+    scores_by_epoch = []
+    best = None
+
+    def save(epoch, penalty):
+        checkpoint = {"version": 1, "tokens": TOKENS, "sample_rate": RATE, "epoch": epoch,
+                      "hidden": model.hidden, "weights": model.state_dict(), "blank_penalty": penalty,
+                      "train_speakers": speakers, "train_ids": train_ids,
+                      "validation_speakers": validation_speakers, "validation_ids": validation_ids}
+        temporary = args.out / "checkpoint.next"
+        torch.save(checkpoint, temporary)
+        temporary.replace(args.out / "checkpoint.pt")
+
     for epoch in range(args.epochs):
+        warmup = guides is not None and epoch < args.warmup
         order = torch.randperm(len(items)).tolist()
         running = []
         for position in range(0, len(order), args.batch):
-            batch = [items[i][1:] for i in order[position:position + args.batch]]
+            indices = order[position:position + args.batch]
+            batch = [items[i][1:] for i in indices]
             features, labels = zip(*batch)
             optimizer.zero_grad(set_to_none=True)
             logits, _ = model(pad_sequence(features, batch_first=True))
-            loss = criterion(logits.log_softmax(-1).transpose(0, 1), torch.cat(labels),
-                             torch.tensor([len(x) for x in features]),
-                             torch.tensor([len(x) for x in labels]))
+            if not warmup:
+                loss = criterion(logits.log_softmax(-1).transpose(0, 1), torch.cat(labels),
+                                 torch.tensor([len(x) for x in features]),
+                                 torch.tensor([len(x) for x in labels]))
+            if guides is not None:
+                targets = pad_sequence([guides[i] for i in indices], batch_first=True, padding_value=IGNORE)
+                auxiliary = nn.functional.cross_entropy(logits.transpose(1, 2), targets,
+                                                        ignore_index=IGNORE, reduction="sum")
+                auxiliary = auxiliary / (targets != IGNORE).sum().clamp_min(1)
+                loss = auxiliary if warmup else args.ctc_weight * loss + args.guide_weight * auxiliary
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 5., error_if_nonfinite=True)
             optimizer.step()
             running.append(loss.item())
         losses.append(statistics.mean(running))
         print(f"epoch {epoch + 1}: loss {losses[-1]:.4f}", flush=True)
-    checkpoint = {"version": 1, "tokens": TOKENS, "sample_rate": RATE,
-                  "hidden": model.hidden, "weights": model.state_dict(),
-                  "train_speakers": sorted({str(row["speaker"]) for row, _, _ in items}),
-                  "train_ids": [row["id"] for row, _, _ in items]}
-    torch.save(checkpoint, args.out / "checkpoint.pt")
+        if validation and not warmup:
+            choice, grid = select_penalty(model, validation)
+            current = {"epoch": epoch + 1, **choice, "grid": grid}
+            scores_by_epoch.append(current)
+            print(f"validation: {choice}", flush=True)
+            if best is None or (current["cer"], current["wer"]) < (best["cer"], best["wer"]):
+                best = current
+                save(epoch + 1, current["blank_penalty"])
+    if guides is None:
+        save(args.epochs, 0.)
     report = {"loss_by_epoch": losses, "train_seconds": time.perf_counter() - start,
-              "items": len(items), "speakers": checkpoint["train_speakers"],
-              "ids": checkpoint["train_ids"], "hidden": args.hidden, "threads": args.threads,
+              "items": len(items), "speakers": speakers,
+              "ids": train_ids, "hidden": args.hidden, "threads": args.threads,
               "epochs": args.epochs, "batch": args.batch, "lr": args.lr, "seed": args.seed,
               "parameters": sum(p.numel() for p in model.parameters())}
+    if guides is not None:
+        report.update(guide_summary=guide_summary, guide_weight=args.guide_weight,
+                      ctc_weight=args.ctc_weight, warmup=args.warmup,
+                      validation_ids=validation_ids, validation_speakers=validation_speakers,
+                      validation=scores_by_epoch, selected=best)
     write_json(args.out / "train.json", report)
 
 
@@ -95,8 +144,10 @@ def replay(model, wave, chunk, notify=None):
 def evaluate(args, model, checkpoint):
     items = read_manifest(args.manifest, args.manifest.parent)
     if any(str(row.get("speaker")) in checkpoint["train_speakers"] or
-           row["id"] in checkpoint["train_ids"] for row, _ in items):
-        raise ValueError("Test set overlaps training via speaker or utterance")
+           str(row.get("speaker")) in checkpoint.get("validation_speakers", []) or
+           row["id"] in checkpoint["train_ids"] or row["id"] in checkpoint.get("validation_ids", [])
+           for row, _ in items):
+        raise ValueError("Test set overlaps training or validation via speaker or utterance")
     chunk = int(args.chunk_ms * RATE / 1000)
     replay(model, items[0][1], chunk)
     process = psutil.Process()
@@ -127,6 +178,8 @@ def evaluate(args, model, checkpoint):
               "char_errors": char_errors, "reference_chars": ref_chars,
               "audio_seconds": total_audio, "items": len(summary), "threads": args.threads,
               "chunk_ms": args.chunk_ms, "compute_seconds": sum(timings),
+              "checkpoint_epoch": checkpoint.get("epoch"),
+              "blank_penalty": checkpoint.get("blank_penalty", 0.),
               "rtf": sum(timings) / total_audio, "p95_chunk_compute_ms": p95 * 1000,
               "first_partial_audio_median_ms": statistics.median(first) * 1000 if first else None,
               "clips_with_partial": len(first), "rss_clip_end_max_mib": peak / 2**20,
@@ -195,6 +248,11 @@ def main():
     fit.add_argument("--hidden", type=int, default=96)
     fit.add_argument("--lr", type=float, default=.002)
     fit.add_argument("--seed", type=int, default=42)
+    fit.add_argument("--guide-assets", type=Path)
+    fit.add_argument("--validation", type=Path)
+    fit.add_argument("--warmup", type=int, default=4)
+    fit.add_argument("--guide-weight", type=float, default=.3)
+    fit.add_argument("--ctc-weight", type=float, default=1.)
     evaluate_cmd = sub.add_parser("benchmark")
     evaluate_cmd.add_argument("--manifest", type=Path, required=True)
     evaluate_cmd.add_argument("--output", type=Path, required=True)
@@ -214,6 +272,11 @@ def main():
     torch.set_num_threads(args.threads)
     torch.set_num_interop_threads(1)
     if args.mode == "train":
+        if bool(args.guide_assets) != bool(args.validation):
+            parser.error("Specify --guide-assets and --validation together")
+        if args.guide_assets and not (0 <= args.warmup < args.epochs and
+                                      0 < args.guide_weight <= 1 and 0 < args.ctc_weight <= 1):
+            parser.error("Guided training needs 0 <= warmup < epochs and weights in (0, 1]")
         train(args)
         return
     model, metadata = load_model(args.checkpoint)

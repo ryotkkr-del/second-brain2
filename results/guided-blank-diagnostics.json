@@ -1,0 +1,27 @@
+{
+  "plain": {
+    "blank_frames": 11491,
+    "frames": 11523,
+    "blank_fraction": 0.9972229454135207
+  },
+  "calibrated": {
+    "blank_frames": 11455,
+    "frames": 11523,
+    "blank_fraction": 0.9940987590037317
+  },
+  "guided-zero": {
+    "blank_frames": 2332,
+    "frames": 11523,
+    "blank_fraction": 0.20237785298967284
+  },
+  "guided": {
+    "blank_frames": 11337,
+    "frames": 11523,
+    "blank_fraction": 0.9838583702160896
+  },
+  "guided-strong": {
+    "blank_frames": 1172,
+    "frames": 11523,
+    "blank_fraction": 0.10170962422980127
+  }
+}
