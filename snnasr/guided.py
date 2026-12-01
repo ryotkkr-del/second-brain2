@@ -7,7 +7,7 @@ import torch
 
 from .audio import RATE
 from .metrics import error_counts, words
-from .streaming import Decoder, FrameStream, HOP, TOKENS, WINDOW
+from .streaming import Decoder, HOP, TOKENS, WINDOW
 
 
 IGNORE = -100
@@ -54,6 +54,17 @@ def frame_targets(tokens, timestamps, reference, n_frames):
     return targets
 
 
+def peak_targets(targets):
+    labels, lengths = targets.unique_consecutive(return_counts=True)
+    result = targets.clamp_max(0)
+    offset = 0
+    for label, length in zip(labels.tolist(), lengths.tolist()):
+        if label > 0:
+            result[offset + length // 2] = label
+        offset += length
+    return result
+
+
 def prepare_guides(items, waves, assets, threads):
     from .baselines import Baseline
 
@@ -76,7 +87,7 @@ def select_penalty(model, validation):
     model.eval()
     totals = {value: [0, 0, 0, 0] for value in PENALTIES}
     for row, wave in validation:
-        features = FrameStream().push(torch.from_numpy(wave), final=True)
+        features = model.make_frontend().push(torch.from_numpy(wave), final=True)
         logits, _ = model(features[None, ...])
         for value in PENALTIES:
             text = Decoder().push(model.decode_ids(logits[0], value).tolist())

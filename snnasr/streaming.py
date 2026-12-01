@@ -15,6 +15,8 @@ TOKENS = "_ABCDEFGHIJKLMNOPQRSTUVWXYZ '"
 
 
 class FrameStream:
+    bins = BINS
+
     def __init__(self):
         self.tail = torch.empty(0)
         self.window = torch.hann_window(WINDOW)
@@ -36,8 +38,11 @@ class FrameStream:
         if pad:
             data = F.pad(data, (0, WINDOW - tail.numel()))
         if data.numel() < WINDOW:
-            return data.new_empty((0, BINS))
+            return data.new_empty((0, self.bins))
         windows = data.unfold(0, WINDOW, HOP) * self.window
+        return self.transform(windows)
+
+    def transform(self, windows):
         magnitude = torch.fft.rfft(windows).abs()
         # Each frame is standardized using only samples already available.
         values = magnitude.log1p()
@@ -46,11 +51,12 @@ class FrameStream:
 
 
 class AdLIF(nn.Module):
-    def __init__(self, hidden=96):
+    def __init__(self, hidden=96, input_size=BINS, trace_decay=.8):
         super().__init__()
         self.hidden = hidden
         self.blank_penalty = 0.
-        self.input = nn.Linear(BINS, hidden)
+        self.trace_decay = trace_decay
+        self.input = nn.Linear(input_size, hidden)
         self.recurrent = nn.Linear(hidden, hidden, bias=False)
         self.output = nn.Linear(hidden, len(TOKENS))
 
@@ -71,17 +77,34 @@ class AdLIF(nn.Module):
                 surrogate = threshold.clamp(-1., 1.)
                 spike = spike + (surrogate - surrogate.detach())
             adaptation = .96 * adaptation + .03 * spike
-            trace = .8 * trace + .2 * spike
+            trace = self.trace_decay * trace + (1. - self.trace_decay) * spike
             traces.append(trace)
             prior_spike = spike
         return self.output(torch.stack(traces, dim=1)), (voltage, adaptation, prior_spike, trace)
 
+    @staticmethod
+    def make_frontend():
+        return FrameStream()
+
     def decode_ids(self, logits, penalty=None):
-        penalty = self.blank_penalty if penalty is None else penalty
-        if penalty:
-            logits = logits.clone()
-            logits[..., 0] -= penalty
-        return logits.argmax(-1)
+        return decode_ids(logits, self.blank_penalty if penalty is None else penalty)
+
+
+def decode_ids(logits, penalty):
+    if penalty:
+        logits = logits.clone()
+        logits[..., 0] -= penalty
+    return logits.argmax(-1)
+
+
+def make_model(architecture, hidden):
+    if architecture == "adlif":
+        return AdLIF(hidden)
+    if architecture not in ("mel-adlif", "mel-gru"):
+        raise ValueError(f"Unsupported streaming architecture: {architecture}")
+    from .acoustic import AcousticStudent
+
+    return AcousticStudent(architecture, hidden)
 
 class Decoder:
     def __init__(self):
@@ -103,7 +126,7 @@ class Decoder:
 class Session:
     def __init__(self, model):
         self.model = model
-        self.frontend = FrameStream()
+        self.frontend = model.make_frontend()
         self.decoder = Decoder()
         self.state = None
 
@@ -146,7 +169,7 @@ def load_model(path):
     data = torch.load(path, map_location="cpu", weights_only=True)
     if data["version"] != 1 or data["tokens"] != TOKENS or data["sample_rate"] != RATE:
         raise ValueError("Unsupported streaming checkpoint")
-    model = AdLIF(data["hidden"])
+    model = make_model(data.get("architecture", "adlif"), data["hidden"])
     model.load_state_dict(data["weights"], strict=True)
     model.blank_penalty = float(data.get("blank_penalty", 0.))
     return model.eval(), data

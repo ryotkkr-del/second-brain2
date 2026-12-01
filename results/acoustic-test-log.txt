@@ -1,0 +1,23 @@
+test_causal_conv_and_mel_depend_only_on_available_audio (test_acoustic.AcousticTests.test_causal_conv_and_mel_depend_only_on_available_audio) ... ok
+test_chunk_equivalence_for_both_cells (test_acoustic.AcousticTests.test_chunk_equivalence_for_both_cells) ... ok
+test_parameter_budgets_close (test_acoustic.AcousticTests.test_parameter_budgets_close) ... ok
+test_blank_calibration_does_not_modify_original_logits (test_guided.GuidedTrainingTests.test_blank_calibration_does_not_modify_original_logits) ... ok
+test_peak_targets_keep_one_emission_and_ignore_regions (test_guided.GuidedTrainingTests.test_peak_targets_keep_one_emission_and_ignore_regions) ... ok
+test_reference_agreement_and_teacher_mismatch (test_guided.GuidedTrainingTests.test_reference_agreement_and_teacher_mismatch) ... ok
+test_rejects_invalid_teacher_time_sequences (test_guided.GuidedTrainingTests.test_rejects_invalid_teacher_time_sequences) ... ok
+test_repeated_characters_have_space_for_ctc_blank (test_guided.GuidedTrainingTests.test_repeated_characters_have_space_for_ctc_blank) ... ok
+test_ctc_merges_before_removing_blank (test_phase1.PhaseOneTests.test_ctc_merges_before_removing_blank) ... ok
+test_english_errors_are_edit_counts (test_phase1.PhaseOneTests.test_english_errors_are_edit_counts) ... ok
+test_known_upstream_source_fixes (test_phase1.PhaseOneTests.test_known_upstream_source_fixes) ... ok
+test_wav_resampling_and_downmix (test_phase1.PhaseOneTests.test_wav_resampling_and_downmix) ... ok
+test_zero_only_checkpoint_buffers (test_phase1.PhaseOneTests.test_zero_only_checkpoint_buffers) ... ok
+test_ctc_repeats_across_boundaries (test_streaming.StreamingTests.test_ctc_repeats_across_boundaries) ... ok
+test_endpoint_is_once_and_resets (test_streaming.StreamingTests.test_endpoint_is_once_and_resets) ... ok
+test_frontend_processes_each_frame_once (test_streaming.StreamingTests.test_frontend_processes_each_frame_once) ... ok
+test_future_audio_cannot_change_existing_prefix (test_streaming.StreamingTests.test_future_audio_cannot_change_existing_prefix) ... ok
+test_recurrent_states_match_with_unequal_chunks (test_streaming.StreamingTests.test_recurrent_states_match_with_unequal_chunks) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 5.031s
+
+OK

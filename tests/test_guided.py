@@ -2,7 +2,7 @@ import unittest
 
 import torch
 
-from snnasr.guided import IGNORE, frame_targets
+from snnasr.guided import IGNORE, frame_targets, peak_targets
 from snnasr.streaming import AdLIF, TOKENS
 
 
@@ -34,3 +34,9 @@ class GuidedTrainingTests(unittest.TestCase):
         model.blank_penalty = .4
         self.assertEqual(model.decode_ids(logits).tolist(), [1, 0])
         self.assertEqual(model.decode_ids(logits, 0.).tolist(), [0, 0])
+
+    def test_peak_targets_keep_one_emission_and_ignore_regions(self):
+        targets = torch.tensor([0, 1, 1, 1, 0, 1, 1, IGNORE, 2, 2, 2])
+        self.assertEqual(peak_targets(targets).tolist(),
+                         [0, 0, 1, 0, 0, 0, 1, IGNORE, 0, 2, 0])
+        torch.testing.assert_close(targets, torch.tensor([0, 1, 1, 1, 0, 1, 1, IGNORE, 2, 2, 2]))

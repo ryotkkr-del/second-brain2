@@ -1,0 +1,268 @@
+{
+  "wer": 0.9969040247678018,
+  "cer": 0.8537495758398371,
+  "word_errors": 644,
+  "reference_words": 646,
+  "char_errors": 2516,
+  "reference_chars": 2947,
+  "audio_seconds": 230.385,
+  "items": 27,
+  "threads": 1,
+  "chunk_ms": 20,
+  "compute_seconds": 28.822776488144882,
+  "architecture": "mel-adlif",
+  "checkpoint_epoch": 12,
+  "blank_penalty": 1.6,
+  "rtf": 0.12510700127241306,
+  "p95_chunk_compute_ms": 3.42550000641495,
+  "first_partial_audio_median_ms": 40.0,
+  "clips_with_partial": 27,
+  "rss_clip_end_max_mib": 281.4921875,
+  "offline_replay_cpu_percent_one_core": 95.00017872344942,
+  "real_time_cpu_core_fraction_estimate": 0.11943323133016473,
+  "utterances": [
+    {
+      "id": "1320-122617-0002",
+      "reference": "IN OTHER WORDS WHILE HE HAD IMPLICIT FAITH IN THE ABILITY OF BALAAM'S ASS TO SPEAK HE WAS SOMEWHAT SKEPTICAL ON THE SUBJECT OF A BEAR'S SINGING AND YET HE HAD BEEN ASSURED OF THE LATTER ON THE TESTIMONY OF HIS OWN EXQUISITE ORGANS",
+      "prediction": "T   RS E S E   OL  ERSSS S S   OL S A O ERSE    E SR LRO  AS  S OL SRS E R E S",
+      "audio_seconds": 13.585,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.80532510089688,
+      "frames": 679
+    },
+    {
+      "id": "1320-122617-0003",
+      "reference": "THERE WAS SOMETHING IN HIS AIR AND MANNER THAT BETRAYED TO THE SCOUT THE UTTER CONFUSION OF THE STATE OF HIS MIND",
+      "prediction": "T   S S R  ARR TRE  SR R  S  SS",
+      "audio_seconds": 6.285,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.8677585991099477,
+      "frames": 314
+    },
+    {
+      "id": "1320-122617-0004",
+      "reference": "THE INGENIOUS HAWKEYE WHO RECALLED THE HASTY MANNER IN WHICH THE OTHER HAD ABANDONED HIS POST AT THE BEDSIDE OF THE SICK WOMAN WAS NOT WITHOUT HIS SUSPICIONS CONCERNING THE SUBJECT OF SO MUCH SOLEMN DELIBERATION",
+      "prediction": "T S R O  S  RS  R  A N S LS  E S S    S   A  S S S S  SR S A SR S  RES",
+      "audio_seconds": 12.26,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.6841645977692679,
+      "frames": 613
+    },
+    {
+      "id": "3575-170457-0006",
+      "reference": "HER FEEBLE HEALTH GAVE HER HER YIELDING MANNER FOR SHE COULD NEVER OPPOSE ANY ONE WITHOUT GATHERING UP ALL HER STRENGTH FOR THE STRUGGLE",
+      "prediction": "TS  L   RR  RS  R LL S  O   OLS SL",
+      "audio_seconds": 8.3,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.149109698482789,
+      "frames": 415
+    },
+    {
+      "id": "3575-170457-0007",
+      "reference": "HE SPOKE FRENCH PERFECTLY I HAVE BEEN TOLD WHEN NEED WAS BUT DELIGHTED USUALLY IN TALKING THE BROADEST YORKSHIRE",
+      "prediction": "TS S R      S   S  O  RSRR",
+      "audio_seconds": 7.775,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.0333414995111525,
+      "frames": 389
+    },
+    {
+      "id": "3575-170457-0008",
+      "reference": "AND SO LIFE AND DEATH HAVE DISPERSED THE CIRCLE OF VIOLENT RADICALS AND DISSENTERS INTO WHICH TWENTY YEARS AGO THE LITTLE QUIET RESOLUTE CLERGYMAN'S DAUGHTER WAS RECEIVED AND BY WHOM SHE WAS TRULY LOVED AND HONOURED",
+      "prediction": "T      SRSS OL R L  SS S SRS L RL O  R S E S   SS",
+      "audio_seconds": 13.555,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.80211209889967,
+      "frames": 678
+    },
+    {
+      "id": "8230-279154-0043",
+      "reference": "OF COURSE THE WORDS THIS HAS EXISTED BEFORE ARE A VERY INADEQUATE TRANSLATION OF WHAT ACTUALLY HAPPENS WHEN WE FORM A JUDGMENT OF RECOGNITION BUT THAT IS UNAVOIDABLE WORDS ARE FRAMED TO EXPRESS A LEVEL OF THOUGHT WHICH IS BY NO MEANS PRIMITIVE AND ARE QUITE INCAPABLE OF EXPRESSING SUCH AN ELEMENTARY OCCURRENCE AS RECOGNITION",
+      "prediction": "T RS RR S  SS E SES   ORRR RE O R SS  O    S  S   R  S   S O OL OL R  RR  RE SRS L  O  S ES   S  R         O OL  E SRSE S S OL  R RS R  S",
+      "audio_seconds": 24.485,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 3.256834199419245,
+      "frames": 1224
+    },
+    {
+      "id": "7176-92135-0000",
+      "reference": "HE IS A WELCOME FIGURE AT THE GARDEN PARTIES OF THE ELECT WHO ARE ALWAYS READY TO ENCOURAGE HIM BY ACCEPTING FREE SEATS FOR HIS PLAY ACTOR MANAGERS NOD TO HIM EDITORS ALLOW HIM TO CONTRIBUTE WITHOUT CHARGE TO A SYMPOSIUM ON THE PRICE OF GOLF BALLS",
+      "prediction": "T    E ER R  RES  L  S RE R R     REES RS  R E RS      E L  E SR EES  A RS  OS  S LLLS",
+      "audio_seconds": 14.44,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.829112398554571,
+      "frames": 722
+    },
+    {
+      "id": "7176-92135-0001",
+      "reference": "IN SHORT HE BECOMES A PROMINENT FIGURE IN LONDON SOCIETY AND IF HE IS NOT CAREFUL SOMEBODY WILL SAY SO",
+      "prediction": "T R    O S  RO  ER   S S    S  L SS",
+      "audio_seconds": 7.56,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.9687620989279822,
+      "frames": 378
+    },
+    {
+      "id": "5142-33396-0067",
+      "reference": "BUT YOUNG SHARP TONGUE NOW THAT WE HAVE CAUGHT YOU WE WILL PUT YOU INTO A TRAP THAT YOU CANNOT GET OUT OF",
+      "prediction": "T R   E OL     R",
+      "audio_seconds": 5.565,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.6869303984567523,
+      "frames": 278
+    },
+    {
+      "id": "5142-33396-0068",
+      "reference": "SO I LIVED AND NOW AM YOUR TOOTH THRALL WELL IT IS THE LUCK OF WAR",
+      "prediction": "T  E  LE L O R",
+      "audio_seconds": 4.235,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.47513399994932115,
+      "frames": 212
+    },
+    {
+      "id": "5142-36586-0000",
+      "reference": "IT IS MANIFEST THAT MAN IS NOW SUBJECT TO MUCH VARIABILITY",
+      "prediction": "TS AS  EA S AS  A E  R L",
+      "audio_seconds": 3.65,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.43277260020840913,
+      "frames": 183
+    },
+    {
+      "id": "4077-13751-0002",
+      "reference": "INSTEAD OF BUT SIX REGULARLY AFFILIATED MEMBERS AND AT MOST TWO SCORE OF ADHERENTS THE ORGANIZATION NUMBERS TODAY MANY HUNDRED THOUSAND SOULS",
+      "prediction": "T SS TSE S  ESO A RS  LLS  S SER S  RSES  S      E S SLS",
+      "audio_seconds": 9.75,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.1359998983098194,
+      "frames": 488
+    },
+    {
+      "id": "4077-13751-0003",
+      "reference": "IN PLACE OF A SINGLE HAMLET IN THE SMALLEST CORNER OF WHICH THE MEMBERS COULD HAVE CONGREGATED THERE NOW ARE ABOUT SEVENTY STAKES OF ZION AND ABOUT SEVEN HUNDRED ORGANIZED WARDS EACH WARD AND STAKE WITH ITS FULL COMPLEMENT OF OFFICERS AND PRIESTHOOD ORGANIZATIONS",
+      "prediction": "T S S OL   S S  R  S  ES L       S  S E  SL   S   E  S R    S E  SE S    OS SS ES  SS",
+      "audio_seconds": 16.72,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.9339577972423285,
+      "frames": 836
+    },
+    {
+      "id": "4077-13751-0004",
+      "reference": "THE PRACTISE OF GATHERING ITS PROSELYTES INTO ONE PLACE PREVENTS THE BUILDING UP AND STRENGTHENING OF FOREIGN BRANCHES AND INASMUCH AS EXTENSIVE AND STRONG ORGANIZATIONS ARE SELDOM MET WITH ABROAD VERY ERRONEOUS IDEAS EXIST CONCERNING THE STRENGTH OF THE CHURCH",
+      "prediction": "T  SS A E S SL   OS       SR   S    S  S  SS E S SES SR  E SE S SRS  A S OR R  R S SE SS  SS  S R",
+      "audio_seconds": 16.68,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.9297448011348024,
+      "frames": 834
+    },
+    {
+      "id": "672-122797-0026",
+      "reference": "THERE TOO WERE LARGE EASY CHAIRS SILKEN SOFAS LARGE TABLES FULL OF PICTURE BOOKS AND FULL OF TOYS WORTH HUNDREDS AND HUNDREDS OF CROWNS AT LEAST THE CHILDREN SAID SO",
+      "prediction": "T RS SS  SS S S  E R    S R  R  E S  S",
+      "audio_seconds": 13.96,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.8303456009598449,
+      "frames": 698
+    },
+    {
+      "id": "672-122797-0027",
+      "reference": "THE SERVANTS AS WELL AS THE YOUNG LADIES DECORATED IT",
+      "prediction": "TR S S  SR",
+      "audio_seconds": 4.79,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.5764366008806974,
+      "frames": 240
+    },
+    {
+      "id": "672-122797-0028",
+      "reference": "THIS EVENING THEY ALL SAID",
+      "prediction": "TS  LS",
+      "audio_seconds": 2.61,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.27056880050804466,
+      "frames": 131
+    },
+    {
+      "id": "6829-68769-0022",
+      "reference": "WE HAVE HEARD SOMETHING OF YOUR STORY SAID KENNETH AND ARE INTERESTED IN IT",
+      "prediction": "T R S  T ESR    ER SES  A",
+      "audio_seconds": 4.115,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.48592640028800815,
+      "frames": 206
+    },
+    {
+      "id": "6829-68769-0023",
+      "reference": "I DIDN'T STOP TO THINK WHETHER IT WAS FOOLISH OR NOT I DID IT AND I'M GLAD I DID",
+      "prediction": "T   S   R S ROLLS R      L S",
+      "audio_seconds": 4.89,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.5886148004792631,
+      "frames": 245
+    },
+    {
+      "id": "6829-68769-0024",
+      "reference": "OLD WILL IS A FINE FELLOW BUT POOR AND HELPLESS SINCE MISSUS ROGERS HAD HER ACCIDENT",
+      "prediction": "T S O S OOL  E  S S S S R S AR",
+      "audio_seconds": 4.945,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.5574549990706146,
+      "frames": 247
+    },
+    {
+      "id": "61-70968-0061",
+      "reference": "YOU ARE A WORTHY LEECH WILL PRESENTLY WHISPERED ROBIN THE WINE HAS WORKED A MARVEL",
+      "prediction": "TRR   L  RS  S RR   S R R",
+      "audio_seconds": 5.53,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.6097965999506414,
+      "frames": 277
+    },
+    {
+      "id": "61-70968-0062",
+      "reference": "AY AND SHOW YOU SOME PRETTY TRICKS",
+      "prediction": "TSS R  RS",
+      "audio_seconds": 2.555,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.30483089957851917,
+      "frames": 128
+    },
+    {
+      "id": "61-70970-0000",
+      "reference": "YOUNG FITZOOTH HAD BEEN COMMANDED TO HIS MOTHER'S CHAMBER SO SOON AS HE HAD COME OUT FROM HIS CONVERSE WITH THE SQUIRE",
+      "prediction": "T S A    S O ES  RSSS RR S R S S R",
+      "audio_seconds": 6.075,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.66653259890154,
+      "frames": 304
+    },
+    {
+      "id": "5683-32866-0023",
+      "reference": "ALL THE FURNITURE BELONGED TO OTHER TIMES",
+      "prediction": "T R R LO  R RO S",
+      "audio_seconds": 2.745,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.3489094002870843,
+      "frames": 137
+    },
+    {
+      "id": "5683-32866-0024",
+      "reference": "I SHAN'T TROUBLE YOU ABOUT MY TRAIN OF THOUGHTS OR FANCIES BUT I BEGAN TO FEEL VERY LIKE A GENTLEMAN IN A GHOST STORY WATCHING EXPERIMENTALLY IN A HAUNTED CHAMBER",
+      "prediction": "TSR  AR S R OL R N  S    L RR  O EE R SR  R RR   R",
+      "audio_seconds": 9.855,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 1.1668582005659118,
+      "frames": 493
+    },
+    {
+      "id": "5683-32866-0025",
+      "reference": "I DID NOT EVEN TAKE THE PRECAUTION OF SMOKING UP THE CHIMNEY",
+      "prediction": "T      R  SSR S",
+      "audio_seconds": 3.47,
+      "first_partial_audio_seconds": 0.04,
+      "compute_seconds": 0.4254417998017743,
+      "frames": 174
+    }
+  ]
+}
