@@ -20,6 +20,18 @@ $env:OMP_NUM_THREADS = "1"
 
 マニフェストは `[{"id":"sample","audio":"sample.wav","text":"確認した正解文"}]` の形式で、音声はマニフェストのディレクトリからの相対パスです。今回の8件は Google FLEURS（Conneau ほか、CC BY 4.0）の `data/ja_jp/audio/test.tar.gz` の先頭から `test.tsv` に対応する音声を取り、ファイル名（第2列）で正解文（第3列）を照合しました。収録 ID は結果 JSON に記録しています。CER は Unicode NFKC と casefold を適用して空白・句読点を除いた全文字の編集数を、正解の総文字数で割ります。読みが同じで表記が異なる語も採点対象です。 [データ配布元](https://huggingface.co/datasets/google/fleurs)・[発話別の実測結果](results/vosk-ja-pilot.json)
 
+### 日本語 Zipformer で比較する
+
+同じ日本語マニフェストの精度比較には、発話全体を入力する ReazonSpeech Zipformer を使えます。元モデルのライセンスは Apache 2.0 で、配布元の入力長の目安は約30秒です。比較では公式リリースのエンコーダと joiner に INT8、デコーダに FP32 を使用しました。 [モデルカード](https://huggingface.co/reazon-research/reazonspeech-k2-v2)・[公式の推論設定](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-transducer/zipformer-transducer-models.html)
+
+```powershell
+$dir = "sherpa-onnx-zipformer-ja-reazonspeech-2024-08-01"
+curl.exe -fL -o "$dir.tar.bz2" "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$dir.tar.bz2"
+if ((Get-FileHash "$dir.tar.bz2").Hash -ne "E0981D0D5D7B446D41010831B59091EBF57D2AA7B79980F67CA37AF460B5842D") { throw "Archive checksum mismatch" }
+tar -xf "$dir.tar.bz2"
+& $py -m snnasr.ja_baseline --backend zipformer --model $dir --manifest data/ja/manifest.json --output zipformer-ja.json
+```
+
 ### 英語モデルのセットアップと実行
 
 ZIP を展開し、この README があるフォルダーを PowerShell で開きます。検証環境は Windows x64、Python 3.11.9 です。初回セットアップにはインターネット接続と、モデル・依存関係の保存領域が必要です。準備が済むと推論と評価はローカルで完結します。
