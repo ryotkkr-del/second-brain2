@@ -6,6 +6,22 @@
 
 ## Windows で実行
 
+### 日本語モデルの比較測定
+
+新しい比較対象は日本語の逐次認識モデル Vosk small JA 0.22 です。設計の採否と SNN の再設計順序は [開発計画](PLAN.md) に記載しています。以下は既存のセットアップ済み仮想環境に追加する手順です。モデル ZIP を展開し、そのディレクトリを指定します。取得した ZIP の SHA-256 は `efa092d280153a77615e9e0c7d7283e93e600de3d19d3bec686c57ef19d52eac` でした。 [モデル配布元・Apache 2.0](https://alphacephei.com/vosk/models)
+
+```powershell
+$py = ".venv/Scripts/python.exe"
+& $py -m pip install vosk==0.3.45
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:OMP_NUM_THREADS = "1"
+& $py -m snnasr.ja_baseline --model assets/vosk-model-small-ja-0.22 --manifest data/ja/manifest.json --output ja-run.json
+```
+
+マニフェストは `[{"id":"sample","audio":"sample.wav","text":"確認した正解文"}]` の形式で、音声はマニフェストのディレクトリからの相対パスです。今回の8件は Google FLEURS（Conneau ほか、CC BY 4.0）の `data/ja_jp/audio/test.tar.gz` の先頭から `test.tsv` に対応する音声を取り、ファイル名（第2列）で正解文（第3列）を照合しました。収録 ID は結果 JSON に記録しています。CER は Unicode NFKC と casefold を適用して空白・句読点を除いた全文字の編集数を、正解の総文字数で割ります。読みが同じで表記が異なる語も採点対象です。 [データ配布元](https://huggingface.co/datasets/google/fleurs)・[発話別の実測結果](results/vosk-ja-pilot.json)
+
+### 英語モデルのセットアップと実行
+
 ZIP を展開し、この README があるフォルダーを PowerShell で開きます。検証環境は Windows x64、Python 3.11.9 です。初回セットアップにはインターネット接続と、モデル・依存関係の保存領域が必要です。準備が済むと推論と評価はローカルで完結します。
 
 ```powershell
