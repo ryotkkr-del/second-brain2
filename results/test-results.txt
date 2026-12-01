@@ -1,0 +1,10 @@
+test_ctc_merges_before_removing_blank (test_phase1.PhaseOneTests.test_ctc_merges_before_removing_blank) ... ok
+test_english_errors_are_edit_counts (test_phase1.PhaseOneTests.test_english_errors_are_edit_counts) ... ok
+test_known_upstream_source_fixes (test_phase1.PhaseOneTests.test_known_upstream_source_fixes) ... ok
+test_wav_resampling_and_downmix (test_phase1.PhaseOneTests.test_wav_resampling_and_downmix) ... ok
+test_zero_only_checkpoint_buffers (test_phase1.PhaseOneTests.test_zero_only_checkpoint_buffers) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.050s
+
+OK

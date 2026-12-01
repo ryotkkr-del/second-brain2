@@ -1,0 +1,18 @@
+{
+  "text": "IN OTHER WORDS WHILE HE HAD IMPLICIT FAITH IN THE ABILITY OF BAILAMS ASKED TO SPEAK HE WAS SOMEWHAT SCKEEPTICAL ON THE SUBJECT OF A BEAR' SINGING AND YET HE HAD BEEN ASSURED OF THE LATTER ON THE TESTIMONY OF HIS OWN EXQUISITE ORGANS",
+  "audio_seconds": 13.585,
+  "inference_seconds": 2.2209498001029715,
+  "setup_seconds": 23.6235360999126,
+  "threads": 3,
+  "model": {
+    "name": "IML-Spikeformer",
+    "decoded_head": "CTC greedy",
+    "precision": "fp32",
+    "source_revision": "d0f764aa0e1aece64f3a7484a44de60009d49316",
+    "model_revision": "39b5e5e08454f357e78dd4d2375e88befcd2c5d8",
+    "checkpoint_sha256": "1454a34a2d05ee8c95bfe0335072731efe31608febed0aad6b2b80e633b9bc0d",
+    "checkpoint_bytes": 398011411,
+    "parameters_loaded": 68986760,
+    "omitted_zero_buffers": 36
+  }
+}

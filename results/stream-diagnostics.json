@@ -1,0 +1,19 @@
+{
+  "train_probe": {
+    "inputs": 16,
+    "blank_frames": 11633,
+    "frames": 11664,
+    "blank_fraction": 0.9973422496570644
+  },
+  "held_out": {
+    "inputs": 27,
+    "blank_frames": 11491,
+    "frames": 11523,
+    "blank_fraction": 0.9972229454135207
+  },
+  "unequal_chunk_logit_check": {
+    "id": "1320-122617-0002",
+    "frames": 679,
+    "max_abs_diff": 9.5367431640625e-07
+  }
+}

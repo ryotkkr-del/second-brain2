@@ -1,0 +1,9 @@
+numpy==2.4.6
+scipy==1.17.1
+librosa==0.11.0
+soundfile==0.14.0
+psutil==7.2.2
+PyYAML==6.0.3
+typeguard==2.13.3
+torch-complex==0.4.4
+packaging==26.4
