@@ -1,0 +1,23 @@
+{
+  "items": 264,
+  "scores": [
+    {
+      "delay_frames": 0,
+      "wer": 0.019273301737756713,
+      "cer": 0.004458195283570454,
+      "word_errors": 183,
+      "words": 9495,
+      "char_errors": 183,
+      "chars": 41048
+    },
+    {
+      "delay_frames": 4,
+      "wer": 0.021484992101105844,
+      "cer": 0.00499415318651335,
+      "word_errors": 204,
+      "words": 9495,
+      "char_errors": 205,
+      "chars": 41048
+    }
+  ]
+}

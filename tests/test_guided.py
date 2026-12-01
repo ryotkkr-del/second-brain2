@@ -2,11 +2,23 @@ import unittest
 
 import torch
 
-from snnasr.guided import IGNORE, frame_targets, peak_targets
+from snnasr.guided import IGNORE, balanced_guide_weights, delay_targets, frame_targets, peak_targets
 from snnasr.streaming import AdLIF, TOKENS
 
 
 class GuidedTrainingTests(unittest.TestCase):
+    def test_balanced_weights_reduce_dominance_without_amplifying_unseen_symbols(self):
+        targets = [torch.tensor([0] * 16 + [1] * 4 + [2, IGNORE])]
+        weights = balanced_guide_weights(targets)
+        torch.testing.assert_close(weights[:3] / weights[2], torch.tensor([.25, .5, 1.]))
+        self.assertEqual(weights[3].item(), 0.)
+
+    def test_delay_moves_supervision_later_without_inventing_labels(self):
+        targets = torch.tensor([0, 1, IGNORE, 2, 0])
+        self.assertEqual(delay_targets(targets, 2).tolist(), [IGNORE, IGNORE, 0, 1, IGNORE])
+        self.assertEqual(delay_targets(targets, 8).tolist(), [IGNORE] * 5)
+        torch.testing.assert_close(delay_targets(targets, 0), targets)
+
     def test_reference_agreement_and_teacher_mismatch(self):
         target = frame_targets([" CAT", " DOG"], [.04, .28], "CAT FOG", 30)
         active = [TOKENS[i] for i in target.tolist() if i not in (0, IGNORE)]

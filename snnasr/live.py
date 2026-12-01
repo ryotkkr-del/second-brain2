@@ -34,8 +34,9 @@ def training_examples(waves, make_frontend):
     return items
 
 
-def train(args):
-    from .guided import IGNORE, peak_targets, prepare_guides, select_penalty
+def train(args, prepared_guides=None):
+    from .guided import (IGNORE, PENALTIES, balanced_guide_weights, delay_targets,
+                         peak_targets, prepare_guides, select_penalty)
 
     torch.manual_seed(args.seed)
     model = make_model(args.architecture, args.hidden)
@@ -55,11 +56,22 @@ def train(args):
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
     losses = []
     start = time.perf_counter()
-    guides = prepare_guides(items, waves, args.guide_assets, args.threads) if args.guide_assets else None
+    guides = None
+    if prepared_guides is not None:
+        guides = [prepared_guides[uid] for uid in train_ids]
+        if any(target.shape != features.shape[:1] for target, (_, features, _) in zip(guides, items, strict=True)):
+            raise ValueError("Prepared targets do not match training frame counts")
+    elif args.guide_assets:
+        guides = prepare_guides(items, waves, args.guide_assets, args.guide_threads or args.threads)
     guide_class_weights = torch.ones(len(TOKENS))
-    if guides is not None and args.guide_format == "peaks":
-        guides = [peak_targets(target) for target in guides]
-        guide_class_weights[0] = .35
+    balanced = args.guide_format == "balanced"
+    if guides is not None:
+        if args.guide_format == "peaks":
+            guides = [peak_targets(target) for target in guides]
+            guide_class_weights[0] = .35
+        elif balanced:
+            guides = [delay_targets(target, args.guide_delay_frames) for target in guides]
+            guide_class_weights = balanced_guide_weights(guides)
     if guides is not None:
         guide_summary = {"total_frames": sum(guide.numel() for guide in guides),
                          "matched_nonblank_frames": sum(int((guide > 0).sum()) for guide in guides),
@@ -103,8 +115,8 @@ def train(args):
                 auxiliary = nn.functional.cross_entropy(logits.transpose(1, 2), targets,
                                                         weight=guide_class_weights,
                                                         ignore_index=IGNORE, reduction="sum")
-                weight = (targets > 0).sum() + guide_class_weights[0] * (targets == 0).sum()
-                auxiliary = auxiliary / weight.clamp_min(1.)
+                weight = guide_class_weights[targets[targets != IGNORE]].sum()
+                auxiliary = auxiliary / weight.clamp_min(torch.finfo(auxiliary.dtype).eps)
                 loss = auxiliary if warmup else args.ctc_weight * loss + args.guide_weight * auxiliary
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 5., error_if_nonfinite=True)
@@ -112,12 +124,13 @@ def train(args):
             running.append(loss.item())
         losses.append(statistics.mean(running))
         print(f"epoch {epoch + 1}: loss {losses[-1]:.4f}", flush=True)
-        if validation and not warmup:
-            choice, grid = select_penalty(model, validation)
+        if validation and (balanced or not warmup):
+            choice, grid = select_penalty(model, validation, (0.,) if balanced else PENALTIES)
             current = {"epoch": epoch + 1, **choice, "grid": grid}
             scores_by_epoch.append(current)
             print(f"validation: {choice}", flush=True)
-            if best is None or (current["cer"], current["wer"]) < (best["cer"], best["wer"]):
+            primary, secondary = ("wer", "cer") if balanced else ("cer", "wer")
+            if best is None or (current[primary], current[secondary]) < (best[primary], best[secondary]):
                 best = current
                 save(epoch + 1, current["blank_penalty"])
     if not validation:
@@ -131,6 +144,7 @@ def train(args):
     if guides is not None:
         report.update(guide_summary=guide_summary, guide_weight=args.guide_weight,
                       guide_format=args.guide_format,
+                      guide_delay_frames=args.guide_delay_frames,
                       ctc_weight=args.ctc_weight, warmup=args.warmup,
                       validation_ids=validation_ids, validation_speakers=validation_speakers,
                       validation=scores_by_epoch, selected=best)
@@ -266,10 +280,12 @@ def main():
     fit.add_argument("--lr", type=float, default=.002)
     fit.add_argument("--seed", type=int, default=42)
     fit.add_argument("--guide-assets", type=Path)
+    fit.add_argument("--guide-threads", type=int)
     fit.add_argument("--validation", type=Path)
     fit.add_argument("--warmup", type=int, default=4)
     fit.add_argument("--guide-weight", type=float, default=.3)
-    fit.add_argument("--guide-format", choices=("dense", "peaks"), default="dense")
+    fit.add_argument("--guide-format", choices=("dense", "peaks", "balanced"), default="dense")
+    fit.add_argument("--guide-delay-frames", type=int, default=0)
     fit.add_argument("--ctc-weight", type=float, default=1.)
     evaluate_cmd = sub.add_parser("benchmark")
     evaluate_cmd.add_argument("--manifest", type=Path, required=True)
@@ -290,6 +306,12 @@ def main():
     torch.set_num_threads(args.threads)
     torch.set_num_interop_threads(1)
     if args.mode == "train":
+        if args.guide_threads is not None and (args.guide_threads < 1 or not args.guide_assets):
+            parser.error("--guide-threads requires --guide-assets and a positive value")
+        if args.guide_delay_frames < 0 or (args.guide_delay_frames and args.guide_format != "balanced"):
+            parser.error("--guide-delay-frames requires balanced supervision and a nonnegative value")
+        if args.guide_format == "balanced" and not args.guide_assets:
+            parser.error("Balanced supervision requires --guide-assets")
         if args.validation and not args.guide_assets:
             parser.error("--validation requires --guide-assets")
         if args.guide_assets and not (0 <= args.warmup < args.epochs and

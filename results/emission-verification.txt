@@ -1,0 +1,10 @@
+Unit tests (Windows CPU)
+python -B -m unittest discover -s outputs/snn-asr/tests -v
+Ran 20 tests in 5.133s
+OK
+
+Training CLI smoke test (4 public training utterances, one epoch)
+python -B -m snnasr.live train --manifest work/snn-assets/data/stream-train/microfit.json --architecture mel-gru --hidden 64 --out work/balanced-cli-smoke --guide-assets work/snn-assets --guide-format balanced --guide-delay-frames 4 --guide-threads 3 --epochs 1 --warmup 0 --guide-weight 1 --ctc-weight 0.10 --threads 1
+teacher supervision: {'total_frames': 672, 'matched_nonblank_frames': 602, 'supervised_frames': 637}
+epoch 1: loss 4.3934
+Exit code: 0

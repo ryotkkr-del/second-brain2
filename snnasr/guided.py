@@ -65,6 +65,21 @@ def peak_targets(targets):
     return result
 
 
+def balanced_guide_weights(guides):
+    targets = torch.cat(guides)
+    counts = torch.bincount(targets[targets != IGNORE], minlength=len(TOKENS))
+    return counts.clamp_min(1).float().rsqrt() * (counts > 0)
+
+
+def delay_targets(targets, frames):
+    if frames == 0:
+        return targets
+    delayed = torch.full_like(targets, IGNORE)
+    if frames < targets.numel():
+        delayed[frames:] = targets[:-frames]
+    return delayed
+
+
 def prepare_guides(items, waves, assets, threads):
     from .baselines import Baseline
 
@@ -83,13 +98,13 @@ def prepare_guides(items, waves, assets, threads):
 
 
 @torch.inference_mode()
-def select_penalty(model, validation):
+def select_penalty(model, validation, penalties=PENALTIES):
     model.eval()
-    totals = {value: [0, 0, 0, 0] for value in PENALTIES}
+    totals = {value: [0, 0, 0, 0] for value in penalties}
     for row, wave in validation:
         features = model.make_frontend().push(torch.from_numpy(wave), final=True)
         logits, _ = model(features[None, ...])
-        for value in PENALTIES:
+        for value in penalties:
             text = Decoder().push(model.decode_ids(logits[0], value).tolist())
             counts = error_counts(row["text"], text)
             totals[value] = [a + b for a, b in zip(totals[value], counts)]
